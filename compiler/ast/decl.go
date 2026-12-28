@@ -1,3 +1,9 @@
 package ast
 
-// TODO: implement according to docs/REPOSITORY_STRUCTURE.md.
+type FunctionDecl struct {
+	BaseNode
+	Name string
+	Parameters []Parameter
+	Body *BlockStmt
+}
+type Parameter struct { Name string; TypeName string }
