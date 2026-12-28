@@ -1,0 +1,26 @@
+# Go
+/bin/
+/dist/
+/build/
+*.test
+*.out
+coverage.out
+coverage.html
+
+# NDL outputs
+*.ndlb
+*.ndli
+*.o
+*.a
+*.so
+*.dll
+*.dylib
+*.wasm
+
+# Local tooling
+.idea/
+.vscode/
+.DS_Store
+.env
+.env.*
+!.env.example

@@ -1,0 +1,4 @@
+// Illustrative syntax only; final grammar is not yet frozen.
+fn main() {
+    print("Hello, NDL!")
+}

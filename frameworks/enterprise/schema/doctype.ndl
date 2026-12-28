@@ -1,0 +1,7 @@
+// Illustrative Enterprise Framework declaration only.
+// This is not yet a ratified NDL grammar construct.
+module Example.Sales
+
+doctype Customer {
+    name: String
+}
