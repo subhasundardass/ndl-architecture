@@ -19,11 +19,15 @@ type lowerer struct {
 }
 
 func Lower(program *ast.Program, semantic *sema.Result) (*Module, []diagnostics.Diagnostic) {
+	if program == nil {
+		return nil, []diagnostics.Diagnostic{diagnostics.NewError("IR001", "AST program is required before IR lowering", source.Span{})}
+	}
 	if semantic == nil {
 		return nil, []diagnostics.Diagnostic{diagnostics.NewError("IR001", "semantic analysis result is required before IR lowering", program.GetSpan())}
 	}
 	module := &Module{}
 	var allDiagnostics []diagnostics.Diagnostic
+	loweredFunctions := make(map[string]bool)
 	builtinNames := make([]string, 0, len(semantic.Builtins))
 	for name := range semantic.Builtins {
 		builtinNames = append(builtinNames, name)
@@ -42,6 +46,11 @@ func Lower(program *ast.Program, semantic *sema.Result) (*Module, []diagnostics.
 		if !ok {
 			continue
 		}
+		if loweredFunctions[fn.Name] {
+			allDiagnostics = append(allDiagnostics, diagnostics.NewError("IR006", "duplicate function reached IR lowering: "+fn.Name, fn.GetSpan()))
+			continue
+		}
+		loweredFunctions[fn.Name] = true
 		l := &lowerer{semantic: semantic}
 		l.pushScope()
 		var bodySpan source.Span
