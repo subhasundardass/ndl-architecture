@@ -39,4 +39,5 @@ type Options struct {
 type Result struct {
 	ExpressionTypes map[ast.Expr]Type
 	Functions       map[string]FunctionSignature
+	Builtins         map[string][]FunctionSignature
 }
