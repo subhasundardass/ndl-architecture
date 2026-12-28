@@ -68,3 +68,12 @@ func TestAnalyzeUnknownAnnotation(t *testing.T) {
 	}
 }
 
+
+func TestAnalyzeRejectsVoidLocalInitializer(t *testing.T) {
+	codes := analyzeText(t, "fn main() { let result = emit(); }", []BuiltinFunction{
+		{Name: "emit", Signature: FunctionSignature{Return: TypeVoid}},
+	})
+	if len(codes) != 1 || codes[0] != "SEMA017" {
+		t.Fatalf("diagnostic codes = %v", codes)
+	}
+}
