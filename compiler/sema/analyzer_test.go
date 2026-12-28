@@ -3,7 +3,6 @@ package sema
 import (
 	"testing"
 
-	"github.com/ndl/nodra-definition-language/compiler/ast"
 	"github.com/ndl/nodra-definition-language/compiler/lexer"
 	"github.com/ndl/nodra-definition-language/compiler/parser"
 	"github.com/ndl/nodra-definition-language/compiler/source"
@@ -69,4 +68,3 @@ func TestAnalyzeUnknownAnnotation(t *testing.T) {
 	}
 }
 
-var _ ast.Node
