@@ -104,6 +104,8 @@ func (a *Analyzer) checkBlock(block *ast.BlockStmt, nested bool) {
 				if valueType != TypeUnknown && declaredType != TypeUnknown && valueType != declaredType {
 					a.report("SEMA005", fmt.Sprintf("cannot assign %s to variable of type %s", valueType, declaredType), node.GetSpan())
 				}
+			} else if valueType == TypeVoid {
+				a.report("SEMA017", "a Void expression cannot initialize a local variable", node.GetSpan())
 			}
 			if _, exists := a.lookupCurrent(node.Name); exists {
 				a.report("SEMA006", fmt.Sprintf("variable %q is already declared in this scope", node.Name), node.GetSpan())
