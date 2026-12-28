@@ -17,7 +17,7 @@ type Analyzer struct {
 	diagnostics []diagnostics.Diagnostic
 	functions   map[string]FunctionSignature
 	builtins    map[string][]FunctionSignature
-	exprTypes   map[interface{}]Type
+	exprTypes   map[ast.Expr]Type
 	scopes      []map[string]variable
 }
 
@@ -25,7 +25,7 @@ func Analyze(program *ast.Program, options Options) (*Result, []diagnostics.Diag
 	a := &Analyzer{
 		functions: make(map[string]FunctionSignature),
 		builtins:  make(map[string][]FunctionSignature),
-		exprTypes: make(map[interface{}]Type),
+		exprTypes: make(map[ast.Expr]Type),
 	}
 	a.registerBuiltins(options.Builtins)
 	a.collectFunctions(program)
