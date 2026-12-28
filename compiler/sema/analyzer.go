@@ -35,6 +35,7 @@ func Analyze(program *ast.Program, options Options) (*Result, []diagnostics.Diag
 	return &Result{
 		ExpressionTypes: a.exprTypes,
 		Functions:       a.functions,
+		Builtins:         a.builtins,
 	}, a.diagnostics
 }
 
