@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"sort"
 	"strconv"
 
 	"github.com/ndl/nodra-definition-language/compiler/ast"
@@ -8,10 +9,6 @@ import (
 	"github.com/ndl/nodra-definition-language/compiler/sema"
 	"github.com/ndl/nodra-definition-language/compiler/source"
 )
-
-type LowerOptions struct {
-	Builtins []sema.BuiltinFunction
-}
 
 type lowerer struct {
 	semantic *sema.Result
@@ -21,17 +18,24 @@ type lowerer struct {
 	block *BasicBlock
 }
 
-func Lower(program *ast.Program, semantic *sema.Result, options LowerOptions) (*Module, []diagnostics.Diagnostic) {
+func Lower(program *ast.Program, semantic *sema.Result) (*Module, []diagnostics.Diagnostic) {
 	if semantic == nil {
 		return nil, []diagnostics.Diagnostic{diagnostics.NewError("IR001", "semantic analysis result is required before IR lowering", program.GetSpan())}
 	}
 	module := &Module{}
 	var allDiagnostics []diagnostics.Diagnostic
-	for _, builtin := range options.Builtins {
-		module.Externals = append(module.Externals, ExternalFunction{
-			Name: builtin.Name,
-			Signature: convertSignature(builtin.Signature),
-		})
+	builtinNames := make([]string, 0, len(semantic.Builtins))
+	for name := range semantic.Builtins {
+		builtinNames = append(builtinNames, name)
+	}
+	sort.Strings(builtinNames)
+	for _, name := range builtinNames {
+		for _, signature := range semantic.Builtins[name] {
+			module.Externals = append(module.Externals, ExternalFunction{
+				Name: name,
+				Signature: convertSignature(signature),
+			})
+		}
 	}
 	for _, fn := range program.Functions {
 		signature, ok := semantic.Functions[fn.Name]
