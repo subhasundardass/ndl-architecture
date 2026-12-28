@@ -1,6 +1,8 @@
 // Package sema resolves names and checks the starter language's types.
 package sema
 
+import "github.com/ndl/nodra-definition-language/compiler/ast"
+
 // Type is a provisional type in the Phase 1 executable subset.
 // The language-wide type naming and inference rules remain undecided.
 type Type string
@@ -35,6 +37,6 @@ type Options struct {
 
 // Result contains semantic facts for later compiler phases.
 type Result struct {
-	ExpressionTypes map[interface{}]Type
+	ExpressionTypes map[ast.Expr]Type
 	Functions       map[string]FunctionSignature
 }
