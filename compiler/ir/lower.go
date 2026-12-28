@@ -26,6 +26,7 @@ func Lower(program *ast.Program, semantic *sema.Result, options LowerOptions) (*
 		return nil, []diagnostics.Diagnostic{diagnostics.NewError("IR001", "semantic analysis result is required before IR lowering", program.GetSpan())}
 	}
 	module := &Module{}
+	var allDiagnostics []diagnostics.Diagnostic
 	for _, builtin := range options.Builtins {
 		module.Externals = append(module.Externals, ExternalFunction{
 			Name: builtin.Name,
@@ -39,7 +40,11 @@ func Lower(program *ast.Program, semantic *sema.Result, options LowerOptions) (*
 		}
 		l := &lowerer{semantic: semantic}
 		l.pushScope()
-		block := &BasicBlock{Name: "entry", Terminator: TermReturn, Span: fn.Body.GetSpan()}
+		var bodySpan source.Span
+		if fn.Body != nil {
+			bodySpan = fn.Body.GetSpan()
+		}
+		block := &BasicBlock{Name: "entry", Terminator: TermReturn, Span: bodySpan}
 		l.block = block
 		params := make([]Parameter, 0, len(fn.Parameters))
 		for i, param := range fn.Parameters {
@@ -55,6 +60,7 @@ func Lower(program *ast.Program, semantic *sema.Result, options LowerOptions) (*
 			l.lowerBlock(fn.Body, false)
 		}
 		l.popScope()
+		allDiagnostics = append(allDiagnostics, l.diagnostics...)
 		module.Functions = append(module.Functions, Function{
 			Name: fn.Name,
 			Parameters: params,
@@ -62,13 +68,8 @@ func Lower(program *ast.Program, semantic *sema.Result, options LowerOptions) (*
 			Blocks: []BasicBlock{*block},
 			Span: fn.GetSpan(),
 		})
-		moduleDiagnostics := l.diagnostics
-		_ = moduleDiagnostics
 	}
-	// Lowering diagnostics are collected per function in the module-level pass below.
-	// (Each function lowerer is isolated so a malformed function cannot leak locals.)
-	// Diagnostics are aggregated by re-lowering through the shared helper.
-	return module, nil
+	return module, allDiagnostics
 }
 
 func convertType(t sema.Type) Type {
